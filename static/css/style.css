@@ -1414,12 +1414,17 @@ body.is-toolbox-touch-drag {
   white-space: normal;
 }
 
-.canvas-coach-tip-what {
+.canvas-coach-tip-what,
+.canvas-coach-tip-drill {
   animation: coach-nudge-left 1.8s ease-in-out infinite;
 }
 
 .canvas-coach-tip-how {
   animation: coach-nudge-right 1.8s ease-in-out infinite;
+}
+
+.canvas-coach-tip[hidden] {
+  display: none !important;
 }
 
 @keyframes coach-nudge-left {

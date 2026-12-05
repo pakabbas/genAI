@@ -1,7 +1,7 @@
 // Cache-bust every module — app.js?v= alone is not enough; browsers cache bare imports.
-import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-labels";
-import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-labels";
-import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-labels";
+import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-drill";
+import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-drill";
+import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-drill";
 
 (() => {
   const APP_ROOT = document.querySelector('meta[name="app-root"]')?.content || "";
@@ -150,6 +150,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
     canvasCoach: document.getElementById("canvasCoach"),
     coachArrowWhat: document.getElementById("coachArrowWhat"),
     coachArrowHow: document.getElementById("coachArrowHow"),
+    coachArrowDrill: document.getElementById("coachArrowDrill"),
     toastContainer: document.getElementById("toastContainer"),
     leftPanel: document.getElementById("leftPanel"),
     rightPanel: document.getElementById("rightPanel"),
@@ -537,12 +538,31 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
     const hasDiagram =
       (canvas.diagram?.nodes?.length || 0) > 0 || (canvas.diagram?.edges?.length || 0) > 0;
     const generating = els.canvasLoading && !els.canvasLoading.hidden;
-    // Instant hide — no fade; [hidden] removes it immediately when a diagram exists.
-    coach.hidden = Boolean(hasDiagram || generating);
+    const showEmptyTips = !hasDiagram && !generating;
+    const showDrillTip = hasDiagram && !generating;
+    // Keep the coach shell when either empty-canvas or post-diagram tips are active.
+    coach.hidden = Boolean(!showEmptyTips && !showDrillTip);
     coach.setAttribute("aria-hidden", coach.hidden ? "true" : "false");
+
+    const setTipHidden = (tip, hidden) => {
+      if (!tip) return;
+      tip.hidden = Boolean(hidden);
+      tip.setAttribute("aria-hidden", tip.hidden ? "true" : "false");
+      if (tip.hidden) tip.style.display = "none";
+    };
+
+    setTipHidden(els.coachArrowWhat, !showEmptyTips);
+    setTipHidden(els.coachArrowHow, !showEmptyTips);
+    setTipHidden(els.coachArrowDrill, !showDrillTip);
     if (coach.hidden) return;
-    positionCoachArrow(els.coachArrowWhat, els.diagramTypeSelectLeft, "right-of");
-    positionCoachArrow(els.coachArrowHow, els.promptInput, "left-of");
+
+    if (showEmptyTips) {
+      positionCoachArrow(els.coachArrowWhat, els.diagramTypeSelectLeft, "right-of");
+      positionCoachArrow(els.coachArrowHow, els.promptInput, "left-of");
+    }
+    if (showDrillTip) {
+      positionCoachArrow(els.coachArrowDrill, els.tabDrilldowns, "right-of");
+    }
   }
 
   const canvas = new DiagramCanvas(els.canvasHost, {

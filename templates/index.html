@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ root_path }}/static/css/style.css?v={{ app_version }}-coach-labels" />
+  <link rel="stylesheet" href="{{ root_path }}/static/css/style.css?v={{ app_version }}-coach-drill" />
 </head>
 <body>
   <div class="ambient ambient-a"></div>
@@ -315,6 +315,13 @@
           <path d="M34 5l12 9-12 9" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
+      <div class="canvas-coach-tip canvas-coach-tip-drill" id="coachArrowDrill" aria-hidden="true" hidden>
+        <svg class="canvas-coach-tip-arrow" viewBox="0 0 56 28" fill="none" aria-hidden="true">
+          <path d="M54 14H12" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/>
+          <path d="M22 5L10 14l12 9" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="canvas-coach-tip-text">Group related shapes into drill-downs for focused views</span>
+      </div>
     </div>
   </main>
 
@@ -573,6 +580,6 @@
     </div>
   </div>
 
-  <script type="module" src="{{ root_path }}/static/js/designer/app.js?v={{ app_version }}-coach-labels"></script>
+  <script type="module" src="{{ root_path }}/static/js/designer/app.js?v={{ app_version }}-coach-drill"></script>
 </body>
 </html>
