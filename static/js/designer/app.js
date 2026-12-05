@@ -1,7 +1,7 @@
 // Cache-bust every module — app.js?v= alone is not enough; browsers cache bare imports.
-import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-snake-dot";
-import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-snake-dot";
-import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-snake-dot";
+import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-snake-taper";
+import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-snake-taper";
+import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-snake-taper";
 
 (() => {
   const APP_ROOT = document.querySelector('meta[name="app-root"]')?.content || "";
