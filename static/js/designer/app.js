@@ -1,7 +1,7 @@
 // Cache-bust every module — app.js?v= alone is not enough; browsers cache bare imports.
-import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-canvas-coach";
-import { DiagramCanvas } from "./canvas.js?v=2.7.9-canvas-coach";
-import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-canvas-coach";
+import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-subtle";
+import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-subtle";
+import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-subtle";
 
 (() => {
   const APP_ROOT = document.querySelector('meta[name="app-root"]')?.content || "";
@@ -148,6 +148,8 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
     canvasBadge: document.getElementById("canvasBadge"),
     canvasLoading: document.getElementById("canvasLoading"),
     canvasCoach: document.getElementById("canvasCoach"),
+    coachArrowWhat: document.getElementById("coachArrowWhat"),
+    coachArrowHow: document.getElementById("coachArrowHow"),
     toastContainer: document.getElementById("toastContainer"),
     leftPanel: document.getElementById("leftPanel"),
     rightPanel: document.getElementById("rightPanel"),
@@ -326,6 +328,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
     if (els.leftResizer) els.leftResizer.hidden = isMobileLayout() || panelLayout.leftCollapsed;
     if (els.rightResizer) els.rightResizer.hidden = isMobileLayout() || panelLayout.rightCollapsed;
     canvas?.scheduleFitToContent?.();
+    if (typeof updateEmptyCanvasCoach === "function") updateEmptyCanvasCoach();
   }
 
   function setPanelCollapsed(side, collapsed) {
@@ -501,6 +504,32 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
     hideInlineEditor();
   }
 
+  function positionCoachArrow(arrow, target, side) {
+    if (!arrow || !target) return;
+    const rect = target.getBoundingClientRect();
+    const visible =
+      rect.width > 0 &&
+      rect.height > 0 &&
+      rect.bottom > 0 &&
+      rect.top < window.innerHeight &&
+      rect.right > 0 &&
+      rect.left < window.innerWidth;
+    arrow.style.display = visible ? "block" : "none";
+    if (!visible) return;
+    const aw = arrow.offsetWidth || 52;
+    const ah = arrow.offsetHeight || 26;
+    const top = Math.round(rect.top + rect.height / 2 - ah / 2);
+    if (side === "right-of") {
+      // Arrow sits just right of the control and points left into it.
+      arrow.style.left = `${Math.round(rect.right + 8)}px`;
+      arrow.style.top = `${top}px`;
+    } else {
+      // Arrow sits just left of the control and points right into it.
+      arrow.style.left = `${Math.round(rect.left - aw - 8)}px`;
+      arrow.style.top = `${top}px`;
+    }
+  }
+
   function updateEmptyCanvasCoach() {
     const coach = els.canvasCoach;
     if (!coach) return;
@@ -510,6 +539,9 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
     // Instant hide — no fade; [hidden] removes it immediately when a diagram exists.
     coach.hidden = Boolean(hasDiagram || generating);
     coach.setAttribute("aria-hidden", coach.hidden ? "true" : "false");
+    if (coach.hidden) return;
+    positionCoachArrow(els.coachArrowWhat, els.diagramTypeSelectLeft, "right-of");
+    positionCoachArrow(els.coachArrowHow, els.promptInput, "left-of");
   }
 
   const canvas = new DiagramCanvas(els.canvasHost, {
@@ -555,6 +587,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
       if (!isMobileLayout() && panelLayout.leftCollapsed) setPanelCollapsed("left", false);
       renderDrillDownSidebar();
     }
+    requestAnimationFrame(() => updateEmptyCanvasCoach());
   }
 
   function switchSidebarTab(tab) {
@@ -573,6 +606,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
       item.panel?.classList.toggle("is-active", active);
       if (item.panel) item.panel.hidden = !active;
     }
+    requestAnimationFrame(() => updateEmptyCanvasCoach());
   }
 
   function loadDdPrefs() {
@@ -2745,6 +2779,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
   initMobileLayout();
   updateApiDemoLink(null);
   clearDirty();
+  window.addEventListener("resize", () => updateEmptyCanvasCoach());
 
   loadPublicConfig().finally(() => {
     checkHealth();
