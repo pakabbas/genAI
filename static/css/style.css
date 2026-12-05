@@ -1401,8 +1401,8 @@ body.is-toolbox-touch-drag {
 .canvas-coach-tip-arrow {
   display: block;
   flex: 0 0 auto;
-  width: 118px;
-  height: 48px;
+  width: 136px;
+  height: 66px;
 }
 
 .canvas-coach-tip-text {
@@ -1484,8 +1484,8 @@ body.is-toolbox-touch-drag {
   }
 
   .canvas-coach-tip-arrow {
-    width: 92px;
-    height: 38px;
+    width: 108px;
+    height: 52px;
   }
 
   .canvas-coach-tip-text {
