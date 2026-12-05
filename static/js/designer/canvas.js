@@ -1,4 +1,4 @@
-import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-coach-snake-taper";
+import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-dd-focus";
 
 const SEQUENCE_MESSAGE_TYPES = new Set(["message", "async_message", "return_message"]);
 
@@ -366,7 +366,7 @@ export class DiagramCanvas {
     this.activeDrillDownId = null;
   }
 
-  setDrillDownHighlight(dd) {
+  setDrillDownHighlight(dd, { focus = true } = {}) {
     if (!dd) {
       this.clearDrillDownHighlight();
       this.render();
@@ -376,6 +376,49 @@ export class DiagramCanvas {
     this.highlightColor = dd.color || "#2563eb";
     this.highlightIds = new Set([...(dd.nodeIds || []), ...(dd.edgeIds || [])]);
     this.render();
+    if (focus) this.focusDrillDownHighlight(dd);
+  }
+
+  /**
+   * Subtle zoom + center on a drill-down's highlighted nodes (source shapes).
+   * Keeps the bump small so the view nudges in rather than jumping.
+   */
+  focusDrillDownHighlight(dd) {
+    const nodeIdSet = new Set((dd?.nodeIds || []).map(String));
+    let nodes = this.diagram.nodes.filter((n) => nodeIdSet.has(String(n.id)));
+    if (!nodes.length && Array.isArray(dd?.edgeIds) && dd.edgeIds.length) {
+      const edgeIdSet = new Set(dd.edgeIds.map(String));
+      const linked = new Set();
+      for (const edge of this.diagram.edges) {
+        if (!edgeIdSet.has(String(edge.id))) continue;
+        if (edge.from) linked.add(String(edge.from));
+        if (edge.to) linked.add(String(edge.to));
+      }
+      nodes = this.diagram.nodes.filter((n) => linked.has(String(n.id)));
+    }
+    if (!nodes.length) return;
+
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const n of nodes) {
+      minX = Math.min(minX, n.x);
+      minY = Math.min(minY, n.y);
+      maxX = Math.max(maxX, n.x + (n.width || 0));
+      maxY = Math.max(maxY, n.y + (n.height || 0));
+    }
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const rect = this.viewport.getBoundingClientRect();
+    if (rect.width < 40 || rect.height < 40) return;
+
+    // ~12% zoom-in from the current scale — noticeable but not dramatic.
+    const nextScale = Math.min(this.MAX_ZOOM, Math.max(this.MIN_ZOOM, this.view.scale * 1.12));
+    this.view.scale = nextScale;
+    this.view.x = rect.width / 2 - cx * nextScale;
+    this.view.y = rect.height / 2 - cy * nextScale;
+    this._applyViewTransform();
   }
 
   addDrillDown({ name, color, category, description, nodeIds, edgeIds }) {
@@ -404,7 +447,7 @@ export class DiagramCanvas {
     if (patch.color != null) dd.color = String(patch.color).trim() || dd.color;
     if (patch.category != null) dd.category = String(patch.category).trim();
     if (patch.description != null) dd.description = String(patch.description);
-    if (this.activeDrillDownId === id) this.setDrillDownHighlight(dd);
+    if (this.activeDrillDownId === id) this.setDrillDownHighlight(dd, { focus: false });
     else this.render();
     this.onChange(this.getDiagram());
     return dd;
