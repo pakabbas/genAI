@@ -1,7 +1,7 @@
 // Cache-bust every module — app.js?v= alone is not enough; browsers cache bare imports.
-import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-tools-footer";
-import { DiagramCanvas } from "./canvas.js?v=2.7.9-tools-footer";
-import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-tools-footer";
+import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-canvas-coach";
+import { DiagramCanvas } from "./canvas.js?v=2.7.9-canvas-coach";
+import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-canvas-coach";
 
 (() => {
   const APP_ROOT = document.querySelector('meta[name="app-root"]')?.content || "";
@@ -147,6 +147,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-t
     exportJsonBtn: document.getElementById("exportJsonBtn"),
     canvasBadge: document.getElementById("canvasBadge"),
     canvasLoading: document.getElementById("canvasLoading"),
+    canvasCoach: document.getElementById("canvasCoach"),
     toastContainer: document.getElementById("toastContainer"),
     leftPanel: document.getElementById("leftPanel"),
     rightPanel: document.getElementById("rightPanel"),
@@ -500,6 +501,17 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-t
     hideInlineEditor();
   }
 
+  function updateEmptyCanvasCoach() {
+    const coach = els.canvasCoach;
+    if (!coach) return;
+    const hasDiagram =
+      (canvas.diagram?.nodes?.length || 0) > 0 || (canvas.diagram?.edges?.length || 0) > 0;
+    const generating = els.canvasLoading && !els.canvasLoading.hidden;
+    // Instant hide — no fade; [hidden] removes it immediately when a diagram exists.
+    coach.hidden = Boolean(hasDiagram || generating);
+    coach.setAttribute("aria-hidden", coach.hidden ? "true" : "false");
+  }
+
   const canvas = new DiagramCanvas(els.canvasHost, {
     onChange: () => {
       markDirty();
@@ -507,6 +519,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-t
         els.diagramTitle.value = canvas.diagram.title;
       }
       renderDrillDownSidebar();
+      updateEmptyCanvasCoach();
     },
     onSelectionChange: (selection) => {
       updatePropertiesPanel(selection);
@@ -805,6 +818,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-t
     if (els.canvasLoadingSub) {
       els.canvasLoadingSub.textContent = stageSub || "Understanding your requirements…";
     }
+    updateEmptyCanvasCoach();
     // Prevent mid-generation type switches from dropping the result under the wrong type.
     if (els.diagramTypeSelectLeft) els.diagramTypeSelectLeft.disabled = Boolean(isGenerating);
   }
@@ -1314,6 +1328,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-t
         els.canvasBadge.textContent = badge;
         els.canvasBadge.classList.add("is-live");
       }
+      updateEmptyCanvasCoach();
     } finally {
       state.suppressDirty = false;
     }
@@ -2322,6 +2337,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-t
         els.canvasBadge.textContent = "Empty";
         els.canvasBadge.classList.remove("is-live");
       }
+      updateEmptyCanvasCoach();
     } finally {
       state.suppressDirty = false;
     }
@@ -2725,6 +2741,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-t
   updateCharCount();
   updateDdSelectionHint();
   renderDrillDownSidebar();
+  updateEmptyCanvasCoach();
   initMobileLayout();
   updateApiDemoLink(null);
   clearDirty();
@@ -2733,6 +2750,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-t
     checkHealth();
     selectDiagramType(state.diagramType || "flowchart");
     canvas.resetView();
+    updateEmptyCanvasCoach();
     if (welcomeShouldShow()) {
       requestAnimationFrame(() => openWelcomeModal());
     }

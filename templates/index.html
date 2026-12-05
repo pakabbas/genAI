@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ root_path }}/static/css/style.css?v={{ app_version }}-tools-footer" />
+  <link rel="stylesheet" href="{{ root_path }}/static/css/style.css?v={{ app_version }}-canvas-coach" />
 </head>
 <body>
   <div class="ambient ambient-a"></div>
@@ -176,6 +176,32 @@
 
       <div class="canvas-stage">
         <div id="canvasHost"></div>
+        <div class="canvas-coach" id="canvasCoach" aria-hidden="false">
+          <div class="canvas-coach-card canvas-coach-what">
+            <div class="canvas-coach-copy">
+              <p class="canvas-coach-label">What</p>
+              <p class="canvas-coach-text">Pick a diagram type</p>
+            </div>
+            <div class="canvas-coach-arrow canvas-coach-arrow-left" aria-hidden="true">
+              <svg viewBox="0 0 72 36" fill="none">
+                <path d="M70 18H14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                <path d="M26 6L10 18l16 12" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="canvas-coach-card canvas-coach-how">
+            <div class="canvas-coach-arrow canvas-coach-arrow-right" aria-hidden="true">
+              <svg viewBox="0 0 72 36" fill="none">
+                <path d="M2 18h56" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                <path d="M46 6l16 12-16 12" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="canvas-coach-copy">
+              <p class="canvas-coach-label">How</p>
+              <p class="canvas-coach-text">Chat here to create it</p>
+            </div>
+          </div>
+        </div>
         <div class="canvas-loading" id="canvasLoading" hidden>
           <div class="loading-orbit" aria-hidden="true"></div>
           <p id="canvasLoadingTitle">Creating your diagram…</p>
@@ -556,6 +582,6 @@
     </div>
   </div>
 
-  <script type="module" src="{{ root_path }}/static/js/designer/app.js?v={{ app_version }}-tools-footer"></script>
+  <script type="module" src="{{ root_path }}/static/js/designer/app.js?v={{ app_version }}-canvas-coach"></script>
 </body>
 </html>

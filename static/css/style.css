@@ -1372,6 +1372,140 @@ body.is-toolbox-touch-drag {
   overflow: hidden;
 }
 
+/* Blank-canvas coaching: show only when empty; hide instantly (no fade) when a diagram exists. */
+.canvas-coach {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1rem;
+  gap: 1rem;
+}
+
+.canvas-coach[hidden] {
+  display: none !important;
+  opacity: 1; /* never fade — instant remove via [hidden] */
+  transition: none !important;
+  animation: none !important;
+}
+
+.canvas-coach-card {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: min(42%, 220px);
+}
+
+.canvas-coach-what {
+  justify-content: flex-start;
+}
+
+.canvas-coach-how {
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.canvas-coach-copy {
+  padding: 0.7rem 0.85rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
+}
+
+.canvas-coach-label {
+  margin: 0 0 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.canvas-coach-text {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.canvas-coach-arrow {
+  flex: 0 0 auto;
+  width: 64px;
+  color: var(--accent);
+  filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.25));
+  animation: coach-nudge 1.35s ease-in-out infinite;
+}
+
+.canvas-coach-arrow svg {
+  display: block;
+  width: 64px;
+  height: 32px;
+}
+
+.canvas-coach-arrow-left {
+  animation-name: coach-nudge-left;
+}
+
+.canvas-coach-arrow-right {
+  animation-name: coach-nudge-right;
+}
+
+@keyframes coach-nudge-left {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes coach-nudge-right {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+}
+
+@media (max-width: 900px) {
+  .canvas-coach {
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    padding: 0.85rem;
+  }
+
+  .canvas-coach-card {
+    max-width: none;
+  }
+
+  .canvas-coach-what {
+    align-self: flex-start;
+  }
+
+  .canvas-coach-how {
+    align-self: flex-end;
+    margin-left: 0;
+  }
+
+  .canvas-coach-arrow {
+    width: 48px;
+  }
+
+  .canvas-coach-arrow svg {
+    width: 48px;
+    height: 24px;
+  }
+}
+
 .designer-canvas-root,
 .designer-viewport {
   width: 100%;

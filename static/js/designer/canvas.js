@@ -1,4 +1,4 @@
-import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-tools-footer";
+import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-canvas-coach";
 
 const SEQUENCE_MESSAGE_TYPES = new Set(["message", "async_message", "return_message"]);
 
