@@ -1,7 +1,7 @@
 // Cache-bust every module — app.js?v= alone is not enough; browsers cache bare imports.
-import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-drill";
-import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-drill";
-import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-drill";
+import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-drill-up";
+import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-drill-up";
+import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-drill-up";
 
 (() => {
   const APP_ROOT = document.querySelector('meta[name="app-root"]')?.content || "";
@@ -151,6 +151,8 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
     coachArrowWhat: document.getElementById("coachArrowWhat"),
     coachArrowHow: document.getElementById("coachArrowHow"),
     coachArrowDrill: document.getElementById("coachArrowDrill"),
+    coachDrillSvg: document.getElementById("coachDrillSvg"),
+    coachDrillText: document.getElementById("coachDrillText"),
     toastContainer: document.getElementById("toastContainer"),
     leftPanel: document.getElementById("leftPanel"),
     rightPanel: document.getElementById("rightPanel"),
@@ -505,18 +507,25 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
     hideInlineEditor();
   }
 
-  function positionCoachArrow(tip, target, side) {
-    if (!tip || !target) return;
+  function isCoachTargetVisible(target) {
+    if (!target) return false;
     const rect = target.getBoundingClientRect();
-    const visible =
+    return (
       rect.width > 0 &&
       rect.height > 0 &&
       rect.bottom > 0 &&
       rect.top < window.innerHeight &&
       rect.right > 0 &&
-      rect.left < window.innerWidth;
+      rect.left < window.innerWidth
+    );
+  }
+
+  function positionCoachArrow(tip, target, side) {
+    if (!tip || !target) return;
+    const visible = isCoachTargetVisible(target);
     tip.style.display = visible ? "flex" : "none";
     if (!visible) return;
+    const rect = target.getBoundingClientRect();
     // Measure after display:flex so label width is included.
     const tw = tip.offsetWidth || 52;
     const th = tip.offsetHeight || 26;
@@ -530,6 +539,64 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
       tip.style.left = `${Math.round(rect.left - tw - 8)}px`;
       tip.style.top = `${top}px`;
     }
+  }
+
+  function drawCoachConnector(svg, x1, y1, x2, y2) {
+    if (!svg) return;
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const head = 11;
+    const shaftX = x2 - Math.cos(angle) * head;
+    const shaftY = y2 - Math.sin(angle) * head;
+    const leftX = x2 - Math.cos(angle - Math.PI / 7) * head;
+    const leftY = y2 - Math.sin(angle - Math.PI / 7) * head;
+    const rightX = x2 - Math.cos(angle + Math.PI / 7) * head;
+    const rightY = y2 - Math.sin(angle + Math.PI / 7) * head;
+    svg.setAttribute("viewBox", `0 0 ${window.innerWidth} ${window.innerHeight}`);
+    svg.setAttribute("width", String(window.innerWidth));
+    svg.setAttribute("height", String(window.innerHeight));
+    svg.innerHTML = `
+      <line x1="${x1}" y1="${y1}" x2="${shaftX}" y2="${shaftY}" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M ${x2} ${y2} L ${leftX} ${leftY} L ${rightX} ${rightY} Z" fill="currentColor"/>
+    `;
+  }
+
+  function positionDrillCoachTip() {
+    const tip = els.coachArrowDrill;
+    const text = els.coachDrillText;
+    const svg = els.coachDrillSvg;
+    const tab = els.tabDrilldowns;
+    const canvasEl = els.canvasHost;
+    if (!tip || !text || !svg || !tab || !canvasEl) return;
+
+    const tabVisible = isCoachTargetVisible(tab);
+    const canvasRect = canvasEl.getBoundingClientRect();
+    const canvasVisible =
+      canvasRect.width > 0 &&
+      canvasRect.height > 0 &&
+      canvasRect.bottom > 0 &&
+      canvasRect.top < window.innerHeight;
+    if (!tabVisible || !canvasVisible) {
+      tip.style.display = "none";
+      return;
+    }
+
+    tip.style.display = "block";
+    const tabRect = tab.getBoundingClientRect();
+    // Keep the label in the canvas top-left, but below the Drill Downs tab so the
+    // connector clearly angles upward into the tab header (not downward/horizontal).
+    const labelLeft = Math.round(canvasRect.left + 18);
+    const minBelowTab = Math.round(tabRect.bottom + 28);
+    const labelTop = Math.max(Math.round(canvasRect.top + 72), minBelowTab);
+    text.style.left = `${labelLeft}px`;
+    text.style.top = `${labelTop}px`;
+
+    const textRect = text.getBoundingClientRect();
+    // Start at the top-left of the label; end at the right edge of the tab header.
+    const x1 = Math.round(textRect.left + 4);
+    const y1 = Math.round(textRect.top - 2);
+    const x2 = Math.round(tabRect.right + 4);
+    const y2 = Math.round(tabRect.top + tabRect.height / 2);
+    drawCoachConnector(svg, x1, y1, x2, y2);
   }
 
   function updateEmptyCanvasCoach() {
@@ -561,7 +628,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
       positionCoachArrow(els.coachArrowHow, els.promptInput, "left-of");
     }
     if (showDrillTip) {
-      positionCoachArrow(els.coachArrowDrill, els.tabDrilldowns, "right-of");
+      positionDrillCoachTip();
     }
   }
 
