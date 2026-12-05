@@ -563,6 +563,8 @@ input {
   min-height: 0;
   padding: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .left-tab-panel.is-active {
@@ -572,6 +574,12 @@ input {
   min-height: 0;
   height: 100%;
   overflow: hidden;
+}
+
+/* Persistent canvas tools: outside tab panels so they stay on Shapes and Drill Downs. */
+.left-panel > .canvas-tools-footer {
+  position: relative;
+  z-index: 2;
 }
 
 .left-panel-scroll {

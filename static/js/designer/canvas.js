@@ -1,4 +1,4 @@
-import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-fc-route";
+import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-tools-footer";
 
 const SEQUENCE_MESSAGE_TYPES = new Set(["message", "async_message", "return_message"]);
 
