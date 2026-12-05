@@ -1,7 +1,7 @@
 // Cache-bust every module — app.js?v= alone is not enough; browsers cache bare imports.
-import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-drill-up2";
-import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-drill-up2";
-import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-drill-up2";
+import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-drill-hide";
+import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-drill-hide";
+import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-drill-hide";
 
 (() => {
   const APP_ROOT = document.querySelector('meta[name="app-root"]')?.content || "";
@@ -604,9 +604,11 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
     if (!coach) return;
     const hasDiagram =
       (canvas.diagram?.nodes?.length || 0) > 0 || (canvas.diagram?.edges?.length || 0) > 0;
+    const hasDrilldowns = (canvas.diagram?.drilldowns?.length || 0) > 0;
     const generating = els.canvasLoading && !els.canvasLoading.hidden;
     const showEmptyTips = !hasDiagram && !generating;
-    const showDrillTip = hasDiagram && !generating;
+    // Hide once the user has created at least one drill-down.
+    const showDrillTip = hasDiagram && !generating && !hasDrilldowns;
     // Keep the coach shell when either empty-canvas or post-diagram tips are active.
     coach.hidden = Boolean(!showEmptyTips && !showDrillTip);
     coach.setAttribute("aria-hidden", coach.hidden ? "true" : "false");
