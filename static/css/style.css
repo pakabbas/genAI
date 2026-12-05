@@ -1372,7 +1372,7 @@ body.is-toolbox-touch-drag {
   overflow: hidden;
 }
 
-/* Blank-canvas coaching: subtle gray arrows aimed at real UI controls. Instant hide (no fade). */
+/* Blank-canvas coaching: subtle gray tips aimed at real UI controls. Instant hide (no fade). */
 .canvas-coach {
   position: absolute;
   inset: 0;
@@ -1387,27 +1387,38 @@ body.is-toolbox-touch-drag {
   animation: none !important;
 }
 
-.canvas-coach-arrow-mark {
+.canvas-coach-tip {
   position: fixed;
-  width: 52px;
-  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(240px, 42vw);
   color: #94a3b8;
   opacity: 0.55;
-  filter: none;
   will-change: transform;
 }
 
-.canvas-coach-arrow-mark svg {
+.canvas-coach-tip-arrow {
   display: block;
+  flex: 0 0 auto;
   width: 52px;
   height: 26px;
 }
 
-.canvas-coach-arrow-what {
+.canvas-coach-tip-text {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: inherit;
+  white-space: normal;
+}
+
+.canvas-coach-tip-what {
   animation: coach-nudge-left 1.8s ease-in-out infinite;
 }
 
-.canvas-coach-arrow-how {
+.canvas-coach-tip-how {
   animation: coach-nudge-right 1.8s ease-in-out infinite;
 }
 
@@ -1432,15 +1443,19 @@ body.is-toolbox-touch-drag {
 }
 
 @media (max-width: 900px) {
-  .canvas-coach-arrow-mark {
-    width: 42px;
-    height: 21px;
+  .canvas-coach-tip {
+    max-width: min(180px, 48vw);
+    gap: 6px;
     opacity: 0.5;
   }
 
-  .canvas-coach-arrow-mark svg {
+  .canvas-coach-tip-arrow {
     width: 42px;
     height: 21px;
+  }
+
+  .canvas-coach-tip-text {
+    font-size: 11px;
   }
 }
 

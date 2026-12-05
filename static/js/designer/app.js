@@ -1,7 +1,7 @@
 // Cache-bust every module — app.js?v= alone is not enough; browsers cache bare imports.
-import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-subtle";
-import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-subtle";
-import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-subtle";
+import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-labels";
+import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-labels";
+import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-labels";
 
 (() => {
   const APP_ROOT = document.querySelector('meta[name="app-root"]')?.content || "";
@@ -504,8 +504,8 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
     hideInlineEditor();
   }
 
-  function positionCoachArrow(arrow, target, side) {
-    if (!arrow || !target) return;
+  function positionCoachArrow(tip, target, side) {
+    if (!tip || !target) return;
     const rect = target.getBoundingClientRect();
     const visible =
       rect.width > 0 &&
@@ -514,19 +514,20 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
       rect.top < window.innerHeight &&
       rect.right > 0 &&
       rect.left < window.innerWidth;
-    arrow.style.display = visible ? "block" : "none";
+    tip.style.display = visible ? "flex" : "none";
     if (!visible) return;
-    const aw = arrow.offsetWidth || 52;
-    const ah = arrow.offsetHeight || 26;
-    const top = Math.round(rect.top + rect.height / 2 - ah / 2);
+    // Measure after display:flex so label width is included.
+    const tw = tip.offsetWidth || 52;
+    const th = tip.offsetHeight || 26;
+    const top = Math.round(rect.top + rect.height / 2 - th / 2);
     if (side === "right-of") {
-      // Arrow sits just right of the control and points left into it.
-      arrow.style.left = `${Math.round(rect.right + 8)}px`;
-      arrow.style.top = `${top}px`;
+      // Tip sits just right of the control; arrow points left into it.
+      tip.style.left = `${Math.round(rect.right + 8)}px`;
+      tip.style.top = `${top}px`;
     } else {
-      // Arrow sits just left of the control and points right into it.
-      arrow.style.left = `${Math.round(rect.left - aw - 8)}px`;
-      arrow.style.top = `${top}px`;
+      // Tip sits just left of the control; arrow points right into it.
+      tip.style.left = `${Math.round(rect.left - tw - 8)}px`;
+      tip.style.top = `${top}px`;
     }
   }
 
