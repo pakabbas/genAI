@@ -1,4 +1,4 @@
-import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-dd-focus";
+import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-dd-focus-reset";
 
 const SEQUENCE_MESSAGE_TYPES = new Set(["message", "async_message", "return_message"]);
 
@@ -381,7 +381,7 @@ export class DiagramCanvas {
 
   /**
    * Subtle zoom + center on a drill-down's highlighted nodes (source shapes).
-   * Keeps the bump small so the view nudges in rather than jumping.
+   * Eases back to the default view first, then into a ~12% zoom-in (~500ms total).
    */
   focusDrillDownHighlight(dd) {
     const nodeIdSet = new Set((dd?.nodeIds || []).map(String));
@@ -413,12 +413,53 @@ export class DiagramCanvas {
     const rect = this.viewport.getBoundingClientRect();
     if (rect.width < 40 || rect.height < 40) return;
 
-    // ~12% zoom-in from the current scale — noticeable but not dramatic.
-    const nextScale = Math.min(this.MAX_ZOOM, Math.max(this.MIN_ZOOM, this.view.scale * 1.12));
-    this.view.scale = nextScale;
-    this.view.x = rect.width / 2 - cx * nextScale;
-    this.view.y = rect.height / 2 - cy * nextScale;
-    this._applyViewTransform();
+    // Match resetView() defaults, then zoom 12% from that baseline.
+    const defaultView = { x: 40, y: 40, scale: 1 };
+    const focusScale = Math.min(this.MAX_ZOOM, Math.max(this.MIN_ZOOM, defaultView.scale * 1.12));
+    const focusView = {
+      scale: focusScale,
+      x: rect.width / 2 - cx * focusScale,
+      y: rect.height / 2 - cy * focusScale,
+    };
+
+    // ~500ms total: ease to default, then ease into the focused zoom.
+    this._animateViewTo(defaultView, 200, () => {
+      this._animateViewTo(focusView, 300);
+    });
+  }
+
+  _cancelViewAnimation() {
+    if (this._viewAnimFrame) {
+      cancelAnimationFrame(this._viewAnimFrame);
+      this._viewAnimFrame = 0;
+    }
+  }
+
+  _animateViewTo(to, durationMs = 500, onDone) {
+    this._cancelViewAnimation();
+    const from = { x: this.view.x, y: this.view.y, scale: this.view.scale };
+    const start = performance.now();
+    const easeOutCubic = (t) => 1 - (1 - t) ** 3;
+
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / Math.max(durationMs, 1));
+      const e = easeOutCubic(t);
+      this.view.x = from.x + (to.x - from.x) * e;
+      this.view.y = from.y + (to.y - from.y) * e;
+      this.view.scale = from.scale + (to.scale - from.scale) * e;
+      this._applyViewTransform();
+      if (t < 1) {
+        this._viewAnimFrame = requestAnimationFrame(step);
+      } else {
+        this._viewAnimFrame = 0;
+        this.view.x = to.x;
+        this.view.y = to.y;
+        this.view.scale = to.scale;
+        this._applyViewTransform();
+        if (typeof onDone === "function") onDone();
+      }
+    };
+    this._viewAnimFrame = requestAnimationFrame(step);
   }
 
   addDrillDown({ name, color, category, description, nodeIds, edgeIds }) {
