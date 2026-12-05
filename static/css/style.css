@@ -1391,8 +1391,8 @@ body.is-toolbox-touch-drag {
   position: fixed;
   display: flex;
   align-items: center;
-  gap: 8px;
-  max-width: min(240px, 42vw);
+  gap: 10px;
+  max-width: min(320px, 48vw);
   color: #94a3b8;
   opacity: 0.55;
   will-change: transform;
@@ -1401,12 +1401,12 @@ body.is-toolbox-touch-drag {
 .canvas-coach-tip-arrow {
   display: block;
   flex: 0 0 auto;
-  width: 52px;
-  height: 26px;
+  width: 118px;
+  height: 48px;
 }
 
 .canvas-coach-tip-text {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 1.35;
   letter-spacing: 0.01em;
@@ -1478,18 +1478,18 @@ body.is-toolbox-touch-drag {
 
 @media (max-width: 900px) {
   .canvas-coach-tip {
-    max-width: min(180px, 48vw);
-    gap: 6px;
+    max-width: min(240px, 56vw);
+    gap: 8px;
     opacity: 0.5;
   }
 
   .canvas-coach-tip-arrow {
-    width: 42px;
-    height: 21px;
+    width: 92px;
+    height: 38px;
   }
 
   .canvas-coach-tip-text {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .canvas-coach-drill {

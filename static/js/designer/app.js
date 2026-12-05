@@ -1,7 +1,7 @@
 // Cache-bust every module — app.js?v= alone is not enough; browsers cache bare imports.
-import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-drill-hide";
-import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-drill-hide";
-import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-drill-hide";
+import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-snake";
+import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-snake";
+import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-snake";
 
 (() => {
   const APP_ROOT = document.querySelector('meta[name="app-root"]')?.content || "";
@@ -527,8 +527,8 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
     if (!visible) return;
     const rect = target.getBoundingClientRect();
     // Measure after display:flex so label width is included.
-    const tw = tip.offsetWidth || 52;
-    const th = tip.offsetHeight || 26;
+    const tw = tip.offsetWidth || 118;
+    const th = tip.offsetHeight || 48;
     const top = Math.round(rect.top + rect.height / 2 - th / 2);
     if (side === "right-of") {
       // Tip sits just right of the control; arrow points left into it.

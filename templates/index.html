@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ root_path }}/static/css/style.css?v={{ app_version }}-coach-drill-hide" />
+  <link rel="stylesheet" href="{{ root_path }}/static/css/style.css?v={{ app_version }}-coach-snake" />
 </head>
 <body>
   <div class="ambient ambient-a"></div>
@@ -302,17 +302,17 @@
 
     <div class="canvas-coach" id="canvasCoach" aria-hidden="false">
       <div class="canvas-coach-tip canvas-coach-tip-what" id="coachArrowWhat" aria-hidden="true">
-        <svg class="canvas-coach-tip-arrow" viewBox="0 0 56 28" fill="none" aria-hidden="true">
-          <path d="M54 14H12" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/>
-          <path d="M22 5L10 14l12 9" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg class="canvas-coach-tip-arrow" viewBox="0 0 128 52" fill="none" aria-hidden="true">
+          <path d="M120 26 C104 4, 92 48, 76 26 S 48 4, 30 26 L 18 26" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M30 15 L14 26 l16 11" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span class="canvas-coach-tip-text">Select a diagram type here</span>
       </div>
       <div class="canvas-coach-tip canvas-coach-tip-how" id="coachArrowHow" aria-hidden="true">
         <span class="canvas-coach-tip-text">Describe what you need — AI will create your diagram</span>
-        <svg class="canvas-coach-tip-arrow" viewBox="0 0 56 28" fill="none" aria-hidden="true">
-          <path d="M2 14h42" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/>
-          <path d="M34 5l12 9-12 9" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg class="canvas-coach-tip-arrow" viewBox="0 0 128 52" fill="none" aria-hidden="true">
+          <path d="M8 26 C24 4, 36 48, 52 26 S 80 4, 98 26 L 110 26" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M98 15 l16 11 -16 11" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
       <div class="canvas-coach-drill" id="coachArrowDrill" aria-hidden="true" hidden>
@@ -577,6 +577,6 @@
     </div>
   </div>
 
-  <script type="module" src="{{ root_path }}/static/js/designer/app.js?v={{ app_version }}-coach-drill-hide"></script>
+  <script type="module" src="{{ root_path }}/static/js/designer/app.js?v={{ app_version }}-coach-snake"></script>
 </body>
 </html>
