@@ -1,7 +1,7 @@
 // Cache-bust every module — app.js?v= alone is not enough; browsers cache bare imports.
-import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-drill-up";
-import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-drill-up";
-import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-drill-up";
+import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-coach-drill-up2";
+import { DiagramCanvas } from "./canvas.js?v=2.7.9-coach-drill-up2";
+import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-coach-drill-up2";
 
 (() => {
   const APP_ROOT = document.querySelector('meta[name="app-root"]')?.content || "";
@@ -582,11 +582,11 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-c
 
     tip.style.display = "block";
     const tabRect = tab.getBoundingClientRect();
-    // Keep the label in the canvas top-left, but below the Drill Downs tab so the
-    // connector clearly angles upward into the tab header (not downward/horizontal).
+    // Keep the label in the canvas top-left, just below the Drill Downs tab so the
+    // short connector angles upward into the tab header.
     const labelLeft = Math.round(canvasRect.left + 18);
-    const minBelowTab = Math.round(tabRect.bottom + 28);
-    const labelTop = Math.max(Math.round(canvasRect.top + 72), minBelowTab);
+    const minBelowTab = Math.round(tabRect.bottom + 10);
+    const labelTop = Math.max(Math.round(canvasRect.top + 36), minBelowTab);
     text.style.left = `${labelLeft}px`;
     text.style.top = `${labelTop}px`;
 
