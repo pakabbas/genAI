@@ -1,6 +1,22 @@
-import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-dd-focus-reset";
+import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-quick-add";
 
 const SEQUENCE_MESSAGE_TYPES = new Set(["message", "async_message", "return_message"]);
+const QUICK_ADD_SKIP_TYPES = new Set([
+  "pool",
+  "lane",
+  "system_boundary",
+  "package",
+  "fragment",
+  "note",
+  "text_box",
+]);
+const QUICK_ADD_SIDES = ["top", "right", "bottom", "left"];
+const QUICK_ADD_ARROW_SVG = {
+  top: '<path d="M10 14V6M6 9l4-4 4 4"/>',
+  right: '<path d="M6 10h8M11 6l4 4-4 4"/>',
+  bottom: '<path d="M10 6v8M6 11l4 4 4-4"/>',
+  left: '<path d="M14 10H6M9 6l-4 4 4 4"/>',
+};
 
 export class DiagramCanvas {
   constructor(container, options = {}) {
@@ -9,6 +25,10 @@ export class DiagramCanvas {
     this.onSelectionChange = options.onSelectionChange || (() => {});
     this.onContextMenu = options.onContextMenu || (() => {});
     this.onRequestRename = options.onRequestRename || (() => {});
+    this.getToolboxNodeItems = options.getToolboxNodeItems || (() => []);
+    this.getDefaultEdgeType = options.getDefaultEdgeType || (() => "connector");
+    this.getShapeGlyphHtml = options.getShapeGlyphHtml || (() => "");
+    this.onQuickAddComplete = options.onQuickAddComplete || (() => {});
     this.applyPublicConfig(options.publicConfig || {});
 
     this.diagram = {
@@ -34,6 +54,11 @@ export class DiagramCanvas {
     this._spacePanActive = false;
     this._history = [];
     this._historyIndex = -1;
+    this._hoveredNodeId = null;
+    this._quickAddNodeId = null;
+    this._quickAddHideTimer = 0;
+    this._quickAddPicker = null;
+    this._lastQuickAddShape = null;
     this._buildDom();
     this._bindEvents();
     this.render();
@@ -92,6 +117,12 @@ export class DiagramCanvas {
     this.worldLayer.append(this.gridLayer, this.edgesLayer, this.nodesLayer, this.overlayLayer);
     this.svg.appendChild(this.worldLayer);
     this.viewport.appendChild(this.svg);
+
+    this.quickAddHost = document.createElement("div");
+    this.quickAddHost.className = "quick-add-host";
+    this.quickAddHost.setAttribute("aria-hidden", "true");
+    this.viewport.appendChild(this.quickAddHost);
+
     this.container.appendChild(this.viewport);
   }
 
@@ -298,6 +329,7 @@ export class DiagramCanvas {
     window.addEventListener("keydown", (e) => this._onKeyDown(e));
     window.addEventListener("keyup", (e) => this._onKeyUp(e));
     window.addEventListener("blur", () => this._endSpacePan());
+    document.addEventListener("mousedown", (e) => this._onDocumentMouseDownQuickAdd(e), true);
 
     if (typeof ResizeObserver !== "undefined") {
       this._resizeObserver = new ResizeObserver(() => {
@@ -543,7 +575,7 @@ export class DiagramCanvas {
   }
 
   addNode(type, label = "", x = 120, y = 120, opts = {}) {
-    this._saveUndoPoint();
+    if (!opts.skipUndo) this._saveUndoPoint();
     let [w, h] = defaultNodeSize(type);
     const view = this._viewportWorldRect();
 
@@ -613,9 +645,9 @@ export class DiagramCanvas {
       meta: {},
     };
     this.diagram.nodes.push(node);
-    this.selectOnly(node.id);
-    this.render();
-    this.onChange(this.getDiagram());
+    if (!opts.skipSelect) this.selectOnly(node.id);
+    if (!opts.skipRender) this.render();
+    if (!opts.skipNotify) this.onChange(this.getDiagram());
     if (["pool", "lane"].includes(type)) {
       this.scheduleFitToContent();
     }
@@ -675,11 +707,11 @@ export class DiagramCanvas {
     return { x: cx, y: cy };
   }
 
-  addEdge(fromId, toId, type = "connector", label = "") {
+  addEdge(fromId, toId, type = "connector", label = "", opts = {}) {
     if (!fromId || !toId || fromId === toId) return null;
     if (!this.diagram.nodes.some((n) => n.id === fromId)) return null;
     if (!this.diagram.nodes.some((n) => n.id === toId)) return null;
-    this._saveUndoPoint();
+    if (!opts.skipUndo) this._saveUndoPoint();
     const exists = this.diagram.edges.some(
       (e) => e.from === fromId && e.to === toId && e.type === type,
     );
@@ -690,7 +722,7 @@ export class DiagramCanvas {
       to: toId,
       label,
       type: type || "connector",
-      meta: {},
+      meta: { ...(opts.meta || {}) },
     };
     // Sequence messages need an initial Y so they draw immediately
     if (
@@ -701,10 +733,344 @@ export class DiagramCanvas {
       edge.meta.message_y = 88 + prior * 52;
     }
     this.diagram.edges.push(edge);
-    this.selectOnly(edge.id);
+    if (!opts.skipSelect) this.selectOnly(edge.id);
+    if (!opts.skipRender) this.render();
+    if (!opts.skipNotify) this.onChange(this.getDiagram());
+    return edge;
+  }
+
+  /**
+   * One undo step: create a node off a source side and connect them.
+   * @param {"top"|"right"|"bottom"|"left"} side
+   */
+  addNodeFromSide(sourceId, side, shapeType) {
+    const source = this.diagram.nodes.find((n) => n.id === sourceId);
+    if (!source || !shapeType || !QUICK_ADD_SIDES.includes(side)) return null;
+    if (!this._isQuickAddEligible(source)) return null;
+
+    const [w, h] = defaultNodeSize(shapeType);
+    const gap = 150;
+    let x;
+    let y;
+    if (side === "right") {
+      x = source.x + (source.width || 0) + gap;
+      y = source.y + (source.height || 0) / 2 - h / 2;
+    } else if (side === "left") {
+      x = source.x - gap - w;
+      y = source.y + (source.height || 0) / 2 - h / 2;
+    } else if (side === "top") {
+      x = source.x + (source.width || 0) / 2 - w / 2;
+      y = source.y - gap - h;
+    } else {
+      x = source.x + (source.width || 0) / 2 - w / 2;
+      y = source.y + (source.height || 0) + gap;
+    }
+
+    let nx = Math.round(x / this.GRID) * this.GRID;
+    let ny = Math.round(y / this.GRID) * this.GRID;
+    const step = Math.round(gap / this.GRID) * this.GRID || this.GRID;
+    let guard = 0;
+    while (guard < 40 && this._spawnOverlaps(nx, ny, w, h)) {
+      if (side === "right") nx += step;
+      else if (side === "left") nx -= step;
+      else if (side === "top") ny -= step;
+      else ny += step;
+      guard += 1;
+    }
+
+    const label = String(shapeType).replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    const edgeType = this.getDefaultEdgeType() || this.pendingEdgeType || "connector";
+    const opposite = { top: "bottom", right: "left", bottom: "top", left: "right" };
+
+    this._saveUndoPoint();
+    this.closeQuickAddPicker();
+    const node = this.addNode(shapeType, label, nx, ny, {
+      exact: true,
+      skipUndo: true,
+      skipSelect: true,
+      skipRender: true,
+      skipNotify: true,
+    });
+    if (!node) return null;
+    this.addEdge(source.id, node.id, edgeType, "", {
+      skipUndo: true,
+      skipSelect: true,
+      skipRender: true,
+      skipNotify: true,
+      meta: { fromSide: side, toSide: opposite[side] },
+    });
+    this._lastQuickAddShape = shapeType;
+    this.selectOnly(node.id);
     this.render();
     this.onChange(this.getDiagram());
-    return edge;
+    this.onQuickAddComplete(node);
+    return node;
+  }
+
+  _isQuickAddEligible(node) {
+    if (!node) return false;
+    if (QUICK_ADD_SKIP_TYPES.has(node.type)) return false;
+    if (this.diagram.diagram_type === "sequence") {
+      return node.type === "actor" || node.type === "lifeline";
+    }
+    return true;
+  }
+
+  _quickAddSidesForNode(node) {
+    if (!this._isQuickAddEligible(node)) return [];
+    if (this.diagram.diagram_type === "sequence") return ["left", "right"];
+    return QUICK_ADD_SIDES.slice();
+  }
+
+  _worldToViewport(wx, wy) {
+    return {
+      x: this.view.x + wx * this.view.scale,
+      y: this.view.y + wy * this.view.scale,
+    };
+  }
+
+  _clearQuickAddHideTimer() {
+    if (this._quickAddHideTimer) {
+      clearTimeout(this._quickAddHideTimer);
+      this._quickAddHideTimer = 0;
+    }
+  }
+
+  _scheduleHideQuickAdd() {
+    this._clearQuickAddHideTimer();
+    this._quickAddHideTimer = window.setTimeout(() => {
+      this._quickAddHideTimer = 0;
+      if (this._quickAddPicker) return;
+      const selectedOnly =
+        this.selectedIds.size === 1 && this.selectedIds.has(this._quickAddNodeId);
+      if (selectedOnly) return;
+      this._quickAddNodeId = null;
+      this._renderQuickAddChrome();
+    }, 200);
+  }
+
+  _setQuickAddNode(nodeId) {
+    if (this._quickAddNodeId === nodeId) {
+      this._clearQuickAddHideTimer();
+      this._renderQuickAddChrome();
+      return;
+    }
+    this._clearQuickAddHideTimer();
+    if (this._quickAddPicker && this._quickAddPicker.nodeId !== nodeId) {
+      this.closeQuickAddPicker();
+    }
+    this._quickAddNodeId = nodeId;
+    this._renderQuickAddChrome();
+  }
+
+  hideQuickAddChrome({ keepPicker = false } = {}) {
+    this._clearQuickAddHideTimer();
+    if (!keepPicker) this.closeQuickAddPicker();
+    this._quickAddNodeId = null;
+    this._hoveredNodeId = null;
+    this._renderQuickAddChrome();
+  }
+
+  closeQuickAddPicker() {
+    if (this._quickAddPicker?.el) this._quickAddPicker.el.remove();
+    this._quickAddPicker = null;
+  }
+
+  _canShowQuickAdd() {
+    if (this.dragState || this.marqueeState || this.panState) return false;
+    if (this.mode === "pan" || this.mode === "connect") return false;
+    if (this.selectedIds.size > 1) return false;
+    const editing = document.getElementById("canvasInlineEditor");
+    if (editing && !editing.hidden) return false;
+    return true;
+  }
+
+  _syncQuickAddFromPointer(clientX, clientY) {
+    if (!this._canShowQuickAdd()) {
+      if (!this._quickAddPicker) this.hideQuickAddChrome();
+      return;
+    }
+    const topEl = document.elementFromPoint(clientX, clientY);
+    if (
+      (this.quickAddHost && (topEl === this.quickAddHost || this.quickAddHost.contains(topEl))) ||
+      (this._quickAddPicker?.el && (topEl === this._quickAddPicker.el || this._quickAddPicker.el.contains(topEl)))
+    ) {
+      this._clearQuickAddHideTimer();
+      return;
+    }
+    const el = document.elementFromPoint(clientX, clientY)?.closest?.("[data-id][data-kind='node']");
+    const hitId = el?.getAttribute?.("data-id");
+    const hitNode = hitId ? this.diagram.nodes.find((n) => n.id === hitId) : null;
+    if (hitNode && this._isQuickAddEligible(hitNode)) {
+      this._hoveredNodeId = hitNode.id;
+      this._setQuickAddNode(hitNode.id);
+      return;
+    }
+    this._hoveredNodeId = null;
+    if (this.selectedIds.size === 1) {
+      const onlyId = [...this.selectedIds][0];
+      const node = this.diagram.nodes.find((n) => n.id === onlyId);
+      if (node && this._isQuickAddEligible(node)) {
+        this._setQuickAddNode(onlyId);
+        return;
+      }
+    }
+    if (this._quickAddNodeId) this._scheduleHideQuickAdd();
+  }
+
+  _renderQuickAddChrome() {
+    if (!this.quickAddHost) return;
+    if (!this._canShowQuickAdd() || !this._quickAddNodeId) {
+      this.quickAddHost.innerHTML = "";
+      this.quickAddHost.hidden = true;
+      this.quickAddHost.setAttribute("aria-hidden", "true");
+      return;
+    }
+    const node = this.diagram.nodes.find((n) => n.id === this._quickAddNodeId);
+    const sides = this._quickAddSidesForNode(node);
+    if (!node || !sides.length) {
+      this.quickAddHost.innerHTML = "";
+      this.quickAddHost.hidden = true;
+      return;
+    }
+
+    const tl = this._worldToViewport(node.x, node.y);
+    const br = this._worldToViewport(node.x + (node.width || 0), node.y + (node.height || 0));
+    const cx = (tl.x + br.x) / 2;
+    const cy = (tl.y + br.y) / 2;
+    const offset = 30;
+    const centers = {
+      top: { x: cx, y: tl.y - offset },
+      right: { x: br.x + offset, y: cy },
+      bottom: { x: cx, y: br.y + offset },
+      left: { x: tl.x - offset, y: cy },
+    };
+
+    this.quickAddHost.hidden = false;
+    this.quickAddHost.setAttribute("aria-hidden", "false");
+    this.quickAddHost.innerHTML = sides
+      .map((side) => {
+        const c = centers[side];
+        return `<button type="button" class="quick-add-arrow" data-side="${side}" data-node-id="${node.id}" style="left:${Math.round(c.x)}px;top:${Math.round(c.y)}px" title="Add shape ${side}" aria-label="Add shape ${side}">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QUICK_ADD_ARROW_SVG[side]}</svg>
+        </button>`;
+      })
+      .join("");
+
+    for (const btn of this.quickAddHost.querySelectorAll(".quick-add-arrow")) {
+      btn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const side = btn.getAttribute("data-side");
+        const id = btn.getAttribute("data-node-id");
+        if (e.shiftKey && this._lastQuickAddShape) {
+          this.addNodeFromSide(id, side, this._lastQuickAddShape);
+          return;
+        }
+        this.openQuickAddPicker(id, side, btn);
+      });
+      btn.addEventListener("mouseenter", () => this._clearQuickAddHideTimer());
+    }
+
+    if (this._quickAddPicker) {
+      this._positionQuickAddPicker();
+    }
+  }
+
+  openQuickAddPicker(nodeId, side, anchorBtn) {
+    const node = this.diagram.nodes.find((n) => n.id === nodeId);
+    if (!node || !side) return;
+    const items = (this.getToolboxNodeItems() || []).filter(
+      (item) => item && item.kind === "node" && item.shape && !QUICK_ADD_SKIP_TYPES.has(item.shape),
+    );
+    if (!items.length) return;
+
+    this.closeQuickAddPicker();
+    this._quickAddNodeId = nodeId;
+    this._clearQuickAddHideTimer();
+
+    const picker = document.createElement("div");
+    const cols = items.length > 8 ? (items.length > 12 ? 3 : 2) : 1;
+    picker.className = `quick-add-picker cols-${cols}`;
+    picker.setAttribute("role", "listbox");
+    picker.tabIndex = -1;
+    picker.innerHTML = items
+      .map(
+        (item, index) => `
+      <button type="button" class="quick-add-shape" role="option" data-shape="${item.shape}" data-index="${index}" title="${String(item.label || item.shape).replace(/"/g, "&quot;")}">
+        <span class="quick-add-shape-glyph" aria-hidden="true">${this.getShapeGlyphHtml(item)}</span>
+      </button>`,
+      )
+      .join("");
+
+    this.viewport.appendChild(picker);
+    this._quickAddPicker = { el: picker, nodeId, side, items, focusIndex: 0, anchorBtn };
+    this._positionQuickAddPicker();
+    this._setQuickAddPickerFocus(0);
+
+    picker.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    picker.addEventListener("click", (e) => {
+      const btn = e.target.closest(".quick-add-shape");
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.addNodeFromSide(nodeId, side, btn.getAttribute("data-shape"));
+    });
+    picker.focus({ preventScroll: true });
+  }
+
+  _positionQuickAddPicker() {
+    const state = this._quickAddPicker;
+    if (!state?.el) return;
+    const node = this.diagram.nodes.find((n) => n.id === state.nodeId);
+    if (!node) return;
+    const tl = this._worldToViewport(node.x, node.y);
+    const br = this._worldToViewport(node.x + (node.width || 0), node.y + (node.height || 0));
+    const cx = (tl.x + br.x) / 2;
+    const cy = (tl.y + br.y) / 2;
+    const out = 80;
+    let x = cx;
+    let y = cy;
+    if (state.side === "right") {
+      x = br.x + out;
+      y = cy;
+    } else if (state.side === "left") {
+      x = tl.x - out;
+      y = cy;
+    } else if (state.side === "top") {
+      x = cx;
+      y = tl.y - out;
+    } else {
+      x = cx;
+      y = br.y + out;
+    }
+    state.el.style.left = `${Math.round(x)}px`;
+    state.el.style.top = `${Math.round(y)}px`;
+    state.el.dataset.side = state.side;
+  }
+
+  _setQuickAddPickerFocus(index) {
+    const state = this._quickAddPicker;
+    if (!state?.el) return;
+    const buttons = [...state.el.querySelectorAll(".quick-add-shape")];
+    if (!buttons.length) return;
+    const next = ((index % buttons.length) + buttons.length) % buttons.length;
+    state.focusIndex = next;
+    buttons.forEach((btn, i) => btn.classList.toggle("is-focused", i === next));
+  }
+
+  _onDocumentMouseDownQuickAdd(e) {
+    if (!this._quickAddPicker) return;
+    if (this.quickAddHost?.contains(e.target)) return;
+    if (this._quickAddPicker.el?.contains(e.target)) return;
+    this.closeQuickAddPicker();
   }
 
   _distPointToSegment(px, py, ax, ay, bx, by) {
@@ -1099,6 +1465,7 @@ export class DiagramCanvas {
 
   clearSelection() {
     this.selectedIds.clear();
+    this.hideQuickAddChrome();
     this.onSelectionChange(this.getSelection());
     this.render();
   }
@@ -1280,6 +1647,7 @@ export class DiagramCanvas {
       "transform",
       `translate(${this.view.x} ${this.view.y}) scale(${this.view.scale})`,
     );
+    this._renderQuickAddChrome();
   }
 
   _screenToWorld(clientX, clientY) {
@@ -1339,6 +1707,8 @@ export class DiagramCanvas {
 
   _onMouseDown(e) {
     if (this._isPanGesture(e)) {
+      this.closeQuickAddPicker();
+      this.hideQuickAddChrome();
       this.panState = { startX: e.clientX, startY: e.clientY, viewX: this.view.x, viewY: this.view.y };
       this._syncPanChrome();
       e.preventDefault();
@@ -1436,7 +1806,11 @@ export class DiagramCanvas {
       return;
     }
 
-    if (!this.dragState) return;
+    if (!this.dragState) {
+      this._syncQuickAddFromPointer(e.clientX, e.clientY);
+      return;
+    }
+    this.hideQuickAddChrome();
     const world = this._screenToWorld(e.clientX, e.clientY);
     const rawDx = world.x - this.dragState.startWorldX;
     const rawDy = world.y - this.dragState.startWorldY;
@@ -1507,6 +1881,7 @@ export class DiagramCanvas {
       this.panState = null;
       this._syncPanChrome();
     }
+    if (e) this._syncQuickAddFromPointer(e.clientX, e.clientY);
   }
 
   _onKeyDown(e) {
@@ -1518,8 +1893,34 @@ export class DiagramCanvas {
     ) {
       return;
     }
+    if (this._quickAddPicker) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        this.closeQuickAddPicker();
+        this._renderQuickAddChrome();
+        return;
+      }
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        this._setQuickAddPickerFocus(this._quickAddPicker.focusIndex + 1);
+        return;
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        this._setQuickAddPickerFocus(this._quickAddPicker.focusIndex - 1);
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const item = this._quickAddPicker.items[this._quickAddPicker.focusIndex];
+        if (item) this.addNodeFromSide(this._quickAddPicker.nodeId, this._quickAddPicker.side, item.shape);
+        return;
+      }
+    }
     if (e.code === "Space" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
+      this.closeQuickAddPicker();
+      this.hideQuickAddChrome();
       this._spacePanActive = true;
       this._syncPanChrome();
       return;
@@ -1534,6 +1935,7 @@ export class DiagramCanvas {
     }
     if (e.key === "Escape") {
       this.connectFrom = null;
+      this.closeQuickAddPicker();
       this._endSpacePan();
       this.setMode("select");
     }
@@ -1551,6 +1953,7 @@ export class DiagramCanvas {
     renderFn.call(this);
     this._drawMarquee();
     this._applyViewTransform();
+    this._renderQuickAddChrome();
   }
 
   _renderFnForType(type) {

@@ -1,7 +1,7 @@
 // Cache-bust every module — app.js?v= alone is not enough; browsers cache bare imports.
-import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-dd-focus-reset";
-import { DiagramCanvas } from "./canvas.js?v=2.7.9-dd-focus-reset";
-import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-dd-focus-reset";
+import { DIAGRAM_TYPE_LABELS, SAMPLE_DIAGRAMS, setToolboxSizes } from "./diagram-types.js?v=2.7.9-quick-add";
+import { DiagramCanvas } from "./canvas.js?v=2.7.9-quick-add";
+import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-quick-add";
 
 (() => {
   const APP_ROOT = document.querySelector('meta[name="app-root"]')?.content || "";
@@ -464,6 +464,7 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-d
     if (!found) return;
 
     hideContextMenu();
+    if (typeof canvas.hideQuickAddChrome === "function") canvas.hideQuickAddChrome();
     const { kind, item } = found;
     let wx;
     let wy;
@@ -599,6 +600,35 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-d
     drawCoachConnector(svg, x1, y1, x2, y2);
   }
 
+  const COACH_DISMISS_KEY = "genai-coach-dismissed-v1";
+  const coachDismissed = { what: false, how: false, drill: false };
+  try {
+    const raw = sessionStorage.getItem(COACH_DISMISS_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === "object") {
+      coachDismissed.what = Boolean(parsed.what);
+      coachDismissed.how = Boolean(parsed.how);
+      coachDismissed.drill = Boolean(parsed.drill);
+    }
+  } catch {
+    /* ignore */
+  }
+
+  function persistCoachDismissed() {
+    try {
+      sessionStorage.setItem(COACH_DISMISS_KEY, JSON.stringify(coachDismissed));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function dismissCoachTip(key) {
+    if (!Object.prototype.hasOwnProperty.call(coachDismissed, key)) return;
+    coachDismissed[key] = true;
+    persistCoachDismissed();
+    updateEmptyCanvasCoach();
+  }
+
   function updateEmptyCanvasCoach() {
     const coach = els.canvasCoach;
     if (!coach) return;
@@ -607,10 +637,12 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-d
     const hasDrilldowns = (canvas.diagram?.drilldowns?.length || 0) > 0;
     const generating = els.canvasLoading && !els.canvasLoading.hidden;
     const showEmptyTips = !hasDiagram && !generating;
-    // Hide once the user has created at least one drill-down.
-    const showDrillTip = hasDiagram && !generating && !hasDrilldowns;
+    const showWhat = showEmptyTips && !coachDismissed.what;
+    const showHow = showEmptyTips && !coachDismissed.how;
+    // Hide once the user has created at least one drill-down, or dismissed the tip.
+    const showDrillTip = hasDiagram && !generating && !hasDrilldowns && !coachDismissed.drill;
     // Keep the coach shell when either empty-canvas or post-diagram tips are active.
-    coach.hidden = Boolean(!showEmptyTips && !showDrillTip);
+    coach.hidden = Boolean(!showWhat && !showHow && !showDrillTip);
     coach.setAttribute("aria-hidden", coach.hidden ? "true" : "false");
 
     const setTipHidden = (tip, hidden) => {
@@ -620,18 +652,14 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-d
       if (tip.hidden) tip.style.display = "none";
     };
 
-    setTipHidden(els.coachArrowWhat, !showEmptyTips);
-    setTipHidden(els.coachArrowHow, !showEmptyTips);
+    setTipHidden(els.coachArrowWhat, !showWhat);
+    setTipHidden(els.coachArrowHow, !showHow);
     setTipHidden(els.coachArrowDrill, !showDrillTip);
     if (coach.hidden) return;
 
-    if (showEmptyTips) {
-      positionCoachArrow(els.coachArrowWhat, els.diagramTypeSelectLeft, "right-of");
-      positionCoachArrow(els.coachArrowHow, els.promptInput, "left-of");
-    }
-    if (showDrillTip) {
-      positionDrillCoachTip();
-    }
+    if (showWhat) positionCoachArrow(els.coachArrowWhat, els.diagramTypeSelectLeft, "right-of");
+    if (showHow) positionCoachArrow(els.coachArrowHow, els.promptInput, "left-of");
+    if (showDrillTip) positionDrillCoachTip();
   }
 
   const canvas = new DiagramCanvas(els.canvasHost, {
@@ -658,6 +686,15 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-d
     },
     onRequestRename: ({ id }) => {
       startInlineRename(id);
+    },
+    getToolboxNodeItems: () => (state.toolbox || []).filter((item) => item.kind === "node"),
+    getDefaultEdgeType: () =>
+      (state.toolbox || []).find((item) => item.kind === "edge")?.shape ||
+      canvas.pendingEdgeType ||
+      "connector",
+    getShapeGlyphHtml: (item) => glyphFor(item),
+    onQuickAddComplete: (node) => {
+      if (node?.id) requestAnimationFrame(() => startInlineRename(node.id));
     },
   });
 
@@ -2869,6 +2906,13 @@ import { applyNormalizeConfig, normalizeDiagram } from "./normalize.js?v=2.7.9-d
   initMobileLayout();
   updateApiDemoLink(null);
   clearDirty();
+  els.canvasCoach?.addEventListener("click", (e) => {
+    const btn = e.target?.closest?.("[data-coach-dismiss]");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dismissCoachTip(btn.getAttribute("data-coach-dismiss"));
+  });
   window.addEventListener("resize", () => updateEmptyCanvasCoach());
 
   loadPublicConfig().finally(() => {

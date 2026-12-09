@@ -1405,6 +1405,14 @@ body.is-toolbox-touch-drag {
   height: 66px;
 }
 
+.canvas-coach-tip-copy,
+.canvas-coach-drill-copy {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 100%;
+}
+
 .canvas-coach-tip-text {
   font-size: 15px;
   font-weight: 500;
@@ -1412,6 +1420,30 @@ body.is-toolbox-touch-drag {
   letter-spacing: 0.01em;
   color: inherit;
   white-space: normal;
+}
+
+.canvas-coach-close {
+  flex: 0 0 auto;
+  pointer-events: auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  color: inherit;
+  font-size: 14px;
+  line-height: 18px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.canvas-coach-close:hover,
+.canvas-coach-close:focus-visible {
+  opacity: 1;
+  background: rgba(148, 163, 184, 0.38);
+  outline: none;
 }
 
 .canvas-coach-tip-what {
@@ -1445,15 +1477,20 @@ body.is-toolbox-touch-drag {
   overflow: visible;
 }
 
-.canvas-coach-drill-text {
+.canvas-coach-drill-copy {
   position: fixed;
-  max-width: min(230px, 40vw);
+  max-width: min(250px, 42vw);
+  color: inherit;
+  animation: coach-nudge-left 1.8s ease-in-out infinite;
+}
+
+.canvas-coach-drill-text {
   font-size: 12px;
   font-weight: 500;
   line-height: 1.35;
   letter-spacing: 0.01em;
   color: inherit;
-  animation: coach-nudge-left 1.8s ease-in-out infinite;
+  white-space: normal;
 }
 
 @keyframes coach-nudge-left {
@@ -1496,8 +1533,11 @@ body.is-toolbox-touch-drag {
     opacity: 0.5;
   }
 
+  .canvas-coach-drill-copy {
+    max-width: min(200px, 52vw);
+  }
+
   .canvas-coach-drill-text {
-    max-width: min(180px, 48vw);
     font-size: 11px;
   }
 }
@@ -1512,6 +1552,103 @@ body.is-toolbox-touch-drag {
   position: relative;
   overflow: hidden;
   cursor: default;
+}
+
+/* Quick-add side arrows + shape picker (screen-fixed size, not zoom-scaled). */
+.quick-add-host {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.quick-add-arrow {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  color: #94a3b8;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-add-arrow svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.quick-add-arrow:hover,
+.quick-add-arrow:focus-visible {
+  color: var(--accent);
+  border-color: #bfdbfe;
+  outline: none;
+}
+
+.quick-add-picker {
+  position: absolute;
+  z-index: 13;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.quick-add-picker.cols-1 {
+  grid-template-columns: 1fr;
+}
+
+.quick-add-picker.cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.quick-add-picker.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.quick-add-shape {
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-add-shape:hover,
+.quick-add-shape.is-focused,
+.quick-add-shape:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  outline: none;
+}
+
+.quick-add-shape-glyph .toolbox-glyph-svg {
+  width: 18px;
+  height: 18px;
+  display: block;
 }
 
 .designer-viewport.mode-connect {

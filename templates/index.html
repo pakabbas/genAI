@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ root_path }}/static/css/style.css?v={{ app_version }}-dd-focus-reset" />
+  <link rel="stylesheet" href="{{ root_path }}/static/css/style.css?v={{ app_version }}-quick-add" />
 </head>
 <body>
   <div class="ambient ambient-a"></div>
@@ -307,10 +307,16 @@
           <path d="M140 36 C132 2, 124 70, 112 36 C104 10, 98 58, 90 36 C84 20, 80 48, 74 36 C70 28, 66 40, 60 36 C54 33, 46 37, 38 36 L 20 36" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.5 4.5"/>
           <path d="M34 22 L16 36 l18 14" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span class="canvas-coach-tip-text">Select a diagram type here</span>
+        <span class="canvas-coach-tip-copy">
+          <span class="canvas-coach-tip-text">Select a diagram type here</span>
+          <button type="button" class="canvas-coach-close" data-coach-dismiss="what" aria-label="Dismiss tip" title="Dismiss">×</button>
+        </span>
       </div>
       <div class="canvas-coach-tip canvas-coach-tip-how" id="coachArrowHow" aria-hidden="true">
-        <span class="canvas-coach-tip-text">Describe what you need — AI will create your diagram</span>
+        <span class="canvas-coach-tip-copy">
+          <span class="canvas-coach-tip-text">Describe what you need — AI will create your diagram</span>
+          <button type="button" class="canvas-coach-close" data-coach-dismiss="how" aria-label="Dismiss tip" title="Dismiss">×</button>
+        </span>
         <svg class="canvas-coach-tip-arrow" viewBox="0 0 148 72" fill="none" aria-hidden="true">
           <!-- Start near the label (left): big curls, then taper straight into the right tip. -->
           <path d="M8 36 C16 2, 24 70, 36 36 C44 10, 50 58, 58 36 C64 20, 68 48, 74 36 C78 28, 82 40, 88 36 C94 33, 102 37, 110 36 L 128 36" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.5 4.5"/>
@@ -319,7 +325,10 @@
       </div>
       <div class="canvas-coach-drill" id="coachArrowDrill" aria-hidden="true" hidden>
         <svg class="canvas-coach-drill-svg" id="coachDrillSvg" aria-hidden="true"></svg>
-        <span class="canvas-coach-drill-text" id="coachDrillText">Group related shapes into drill-downs for focused views</span>
+        <span class="canvas-coach-drill-copy" id="coachDrillText">
+          <span class="canvas-coach-drill-text">Group related shapes into drill-downs for focused views</span>
+          <button type="button" class="canvas-coach-close" data-coach-dismiss="drill" aria-label="Dismiss tip" title="Dismiss">×</button>
+        </span>
       </div>
     </div>
   </main>
@@ -579,6 +588,6 @@
     </div>
   </div>
 
-  <script type="module" src="{{ root_path }}/static/js/designer/app.js?v={{ app_version }}-dd-focus-reset"></script>
+  <script type="module" src="{{ root_path }}/static/js/designer/app.js?v={{ app_version }}-quick-add"></script>
 </body>
 </html>
