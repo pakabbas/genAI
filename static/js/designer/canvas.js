@@ -1,4 +1,4 @@
-import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-shapes-bw";
+import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-autofit-add";
 
 const SEQUENCE_MESSAGE_TYPES = new Set(["message", "async_message", "return_message"]);
 const QUICK_ADD_SKIP_TYPES = new Set([
@@ -648,10 +648,21 @@ export class DiagramCanvas {
     if (!opts.skipSelect) this.selectOnly(node.id);
     if (!opts.skipRender) this.render();
     if (!opts.skipNotify) this.onChange(this.getDiagram());
-    if (["pool", "lane"].includes(type)) {
+    // Auto-fit when a new node lands outside the visible canvas (same as Fit button).
+    if (["pool", "lane"].includes(type) || this._isNodeOutsideViewport(node)) {
       this.scheduleFitToContent();
     }
     return node;
+  }
+
+  _isNodeOutsideViewport(node, pad = 12) {
+    if (!node) return false;
+    const view = this._viewportWorldRect();
+    const x1 = Number(node.x) || 0;
+    const y1 = Number(node.y) || 0;
+    const x2 = x1 + (Number(node.width) || 0);
+    const y2 = y1 + (Number(node.height) || 0);
+    return x1 < view.left - pad || y1 < view.top - pad || x2 > view.right + pad || y2 > view.bottom + pad;
   }
 
   _viewportWorldRect() {
