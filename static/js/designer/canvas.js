@@ -1,4 +1,4 @@
-import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-quick-add";
+import { defaultNodeSize, nextId } from "./diagram-types.js?v=2.7.9-shapes-bw";
 
 const SEQUENCE_MESSAGE_TYPES = new Set(["message", "async_message", "return_message"]);
 const QUICK_ADD_SKIP_TYPES = new Set([
@@ -3242,25 +3242,25 @@ export class DiagramCanvas {
       head.setAttribute("cy", 18);
       head.setAttribute("r", 12);
       head.setAttribute("fill", "none");
-      head.setAttribute("stroke", "#334155");
+      head.setAttribute("stroke", "#0f172a");
       head.setAttribute("stroke-width", "2");
       const body = document.createElementNS(ns, "line");
       body.setAttribute("x1", cx);
       body.setAttribute("y1", 30);
       body.setAttribute("x2", cx);
       body.setAttribute("y2", hipY);
-      body.setAttribute("stroke", "#334155");
+      body.setAttribute("stroke", "#0f172a");
       body.setAttribute("stroke-width", "2");
       const arms = document.createElementNS(ns, "line");
       arms.setAttribute("x1", cx - 18);
       arms.setAttribute("y1", 40);
       arms.setAttribute("x2", cx + 18);
       arms.setAttribute("y2", 40);
-      arms.setAttribute("stroke", "#334155");
+      arms.setAttribute("stroke", "#0f172a");
       arms.setAttribute("stroke-width", "2");
       const legs = document.createElementNS(ns, "path");
       legs.setAttribute("d", `M ${cx} ${hipY} L ${cx - 14} ${footY} M ${cx} ${hipY} L ${cx + 14} ${footY}`);
-      legs.setAttribute("stroke", "#334155");
+      legs.setAttribute("stroke", "#0f172a");
       legs.setAttribute("stroke-width", "2");
       legs.setAttribute("fill", "none");
       g.append(head, body, arms, legs);
@@ -3271,7 +3271,7 @@ export class DiagramCanvas {
         life.setAttribute("y1", lifeStartY);
         life.setAttribute("x2", cx);
         life.setAttribute("y2", h);
-        life.setAttribute("stroke", "#64748b");
+        life.setAttribute("stroke", "#0f172a");
         life.setAttribute("stroke-width", "2");
         life.setAttribute("stroke-dasharray", "6 4");
         g.appendChild(life);
@@ -3285,8 +3285,8 @@ export class DiagramCanvas {
       el.setAttribute("cy", h / 2);
       el.setAttribute("rx", w / 2 - 2);
       el.setAttribute("ry", h / 2 - 2);
-      el.setAttribute("fill", "#f0f9ff");
-      el.setAttribute("stroke", "#0369a1");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", "2");
       g.appendChild(el);
       return;
@@ -3297,8 +3297,8 @@ export class DiagramCanvas {
       rect.setAttribute("width", w);
       rect.setAttribute("height", h);
       rect.setAttribute("rx", 8);
-      rect.setAttribute("fill", "rgba(248,250,252,0.5)");
-      rect.setAttribute("stroke", "#64748b");
+      rect.setAttribute("fill", "rgba(255,255,255,0.55)");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "2");
       rect.setAttribute("stroke-dasharray", "8 4");
       g.appendChild(rect);
@@ -3315,8 +3315,8 @@ export class DiagramCanvas {
       const rect = document.createElementNS(ns, "rect");
       rect.setAttribute("width", w);
       rect.setAttribute("height", h);
-      rect.setAttribute("fill", "#fef9c3");
-      rect.setAttribute("stroke", "#ca8a04");
+      rect.setAttribute("fill", "#ffffff");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "1.5");
       g.appendChild(rect);
       return;
@@ -3328,8 +3328,8 @@ export class DiagramCanvas {
       rect.setAttribute("width", w);
       rect.setAttribute("height", h);
       rect.setAttribute("rx", 4);
-      rect.setAttribute("fill", "#eff6ff");
-      rect.setAttribute("stroke", "#1d4ed8");
+      rect.setAttribute("fill", "#ffffff");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", type === "weak_entity" ? "3" : "2");
       g.appendChild(rect);
       if (type === "weak_entity") {
@@ -3340,7 +3340,7 @@ export class DiagramCanvas {
         inner.setAttribute("height", h - 8);
         inner.setAttribute("rx", 2);
         inner.setAttribute("fill", "none");
-        inner.setAttribute("stroke", "#1d4ed8");
+        inner.setAttribute("stroke", "#0f172a");
         inner.setAttribute("stroke-width", "1.5");
         g.appendChild(inner);
       }
@@ -3350,7 +3350,7 @@ export class DiagramCanvas {
       div.setAttribute("y1", headerH);
       div.setAttribute("x2", w);
       div.setAttribute("y2", headerH);
-      div.setAttribute("stroke", "#1d4ed8");
+      div.setAttribute("stroke", "#0f172a");
       div.setAttribute("stroke-width", "1.5");
       g.appendChild(div);
       return;
@@ -3362,8 +3362,8 @@ export class DiagramCanvas {
       el.setAttribute("cy", h / 2);
       el.setAttribute("rx", w / 2 - 2);
       el.setAttribute("ry", h / 2 - 2);
-      el.setAttribute("fill", "#f5f3ff");
-      el.setAttribute("stroke", "#6d28d9");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", "2");
       g.appendChild(el);
       return;
@@ -3375,8 +3375,8 @@ export class DiagramCanvas {
         "points",
         `${w / 2},2 ${w - 2},${h / 2} ${w / 2},${h - 2} 2,${h / 2}`,
       );
-      el.setAttribute("fill", "#fff7ed");
-      el.setAttribute("stroke", "#c2410c");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", "2");
       g.appendChild(el);
       return;
@@ -3387,15 +3387,15 @@ export class DiagramCanvas {
       rect.setAttribute("width", w);
       rect.setAttribute("height", h);
       rect.setAttribute("rx", 6);
-      rect.setAttribute("fill", "rgba(248,250,252,0.55)");
-      rect.setAttribute("stroke", "#475569");
+      rect.setAttribute("fill", "rgba(255,255,255,0.55)");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "2");
       g.appendChild(rect);
       const band = document.createElementNS(ns, "rect");
       band.setAttribute("width", 28);
       band.setAttribute("height", h);
-      band.setAttribute("fill", "#e2e8f0");
-      band.setAttribute("stroke", "#475569");
+      band.setAttribute("fill", "#ffffff");
+      band.setAttribute("stroke", "#0f172a");
       band.setAttribute("stroke-width", "1.5");
       g.appendChild(band);
       return;
@@ -3405,8 +3405,8 @@ export class DiagramCanvas {
       const rect = document.createElementNS(ns, "rect");
       rect.setAttribute("width", w);
       rect.setAttribute("height", h);
-      rect.setAttribute("fill", "rgba(241,245,249,0.85)");
-      rect.setAttribute("stroke", "#94a3b8");
+      rect.setAttribute("fill", "rgba(255,255,255,0.7)");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "1.5");
       g.appendChild(rect);
       const divider = document.createElementNS(ns, "line");
@@ -3414,7 +3414,7 @@ export class DiagramCanvas {
       divider.setAttribute("y1", 0);
       divider.setAttribute("x2", 120);
       divider.setAttribute("y2", h);
-      divider.setAttribute("stroke", "#94a3b8");
+      divider.setAttribute("stroke", "#0f172a");
       divider.setAttribute("stroke-width", "1.5");
       g.appendChild(divider);
       return;
@@ -3426,8 +3426,8 @@ export class DiagramCanvas {
         "points",
         `${w / 2},2 ${w - 2},${h / 2} ${w / 2},${h - 2} 2,${h / 2}`,
       );
-      el.setAttribute("fill", "#fffbeb");
-      el.setAttribute("stroke", "#b45309");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", "2");
       g.appendChild(el);
       const cx = w / 2;
@@ -3436,7 +3436,7 @@ export class DiagramCanvas {
         const xMark = document.createElementNS(ns, "path");
         const s = Math.min(w, h) * 0.22;
         xMark.setAttribute("d", `M ${cx - s} ${cy - s} L ${cx + s} ${cy + s} M ${cx + s} ${cy - s} L ${cx - s} ${cy + s}`);
-        xMark.setAttribute("stroke", "#b45309");
+        xMark.setAttribute("stroke", "#0f172a");
         xMark.setAttribute("stroke-width", "2.5");
         xMark.setAttribute("stroke-linecap", "round");
         g.appendChild(xMark);
@@ -3444,7 +3444,7 @@ export class DiagramCanvas {
         const plus = document.createElementNS(ns, "path");
         const s = Math.min(w, h) * 0.22;
         plus.setAttribute("d", `M ${cx - s} ${cy} L ${cx + s} ${cy} M ${cx} ${cy - s} L ${cx} ${cy + s}`);
-        plus.setAttribute("stroke", "#b45309");
+        plus.setAttribute("stroke", "#0f172a");
         plus.setAttribute("stroke-width", "2.5");
         plus.setAttribute("stroke-linecap", "round");
         g.appendChild(plus);
@@ -3459,8 +3459,8 @@ export class DiagramCanvas {
       el.setAttribute("cx", w / 2);
       el.setAttribute("cy", h / 2);
       el.setAttribute("r", r);
-      el.setAttribute("fill", type === "end" ? "#fee2e2" : "#dcfce7");
-      el.setAttribute("stroke", type === "end" ? "#dc2626" : "#16a34a");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", type === "end" ? "3.5" : "2.5");
       g.appendChild(el);
       if (type === "end") {
@@ -3469,7 +3469,7 @@ export class DiagramCanvas {
         inner.setAttribute("cy", h / 2);
         inner.setAttribute("r", Math.max(4, r - 5));
         inner.setAttribute("fill", "none");
-        inner.setAttribute("stroke", "#dc2626");
+        inner.setAttribute("stroke", "#0f172a");
         inner.setAttribute("stroke-width", "2");
         g.appendChild(inner);
       }
@@ -3481,8 +3481,8 @@ export class DiagramCanvas {
       el.setAttribute("width", w);
       el.setAttribute("height", h);
       el.setAttribute("rx", h / 2);
-      el.setAttribute("fill", "#dcfce7");
-      el.setAttribute("stroke", "#16a34a");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", "2");
       g.appendChild(el);
       return;
@@ -3493,15 +3493,15 @@ export class DiagramCanvas {
       rect.setAttribute("width", w);
       rect.setAttribute("height", h);
       rect.setAttribute("rx", 10);
-      rect.setAttribute("fill", "#ecfdf5");
-      rect.setAttribute("stroke", "#059669");
+      rect.setAttribute("fill", "#ffffff");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "2");
       g.appendChild(rect);
       const bar = document.createElementNS(ns, "rect");
       bar.setAttribute("width", w);
       bar.setAttribute("height", 10);
       bar.setAttribute("rx", 10);
-      bar.setAttribute("fill", "#059669");
+      bar.setAttribute("fill", "#0f172a");
       g.appendChild(bar);
       return;
     }
@@ -3514,8 +3514,8 @@ export class DiagramCanvas {
         "points",
         `${inset},2 ${w - inset},2 ${w - 2},${h / 2} ${w - inset},${h - 2} ${inset},${h - 2} 2,${h / 2}`,
       );
-      el.setAttribute("fill", "#eff6ff");
-      el.setAttribute("stroke", "#2563eb");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", "2.5");
       g.appendChild(el);
       return;
@@ -3527,8 +3527,8 @@ export class DiagramCanvas {
         "points",
         `16,2 ${w - 2},2 ${w - 16},${h - 2} 2,${h - 2}`,
       );
-      el.setAttribute("fill", "#ecfeff");
-      el.setAttribute("stroke", "#0891b2");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", "2");
       g.appendChild(el);
       return;
@@ -3540,8 +3540,8 @@ export class DiagramCanvas {
         "d",
         `M 2 2 H ${w - 2} V ${h - 14} Q ${w / 2} ${h + 4} 2 ${h - 14} Z`,
       );
-      path.setAttribute("fill", "#f8fafc");
-      path.setAttribute("stroke", "#475569");
+      path.setAttribute("fill", "#ffffff");
+      path.setAttribute("stroke", "#0f172a");
       path.setAttribute("stroke-width", "2");
       g.appendChild(path);
       return;
@@ -3553,8 +3553,8 @@ export class DiagramCanvas {
         "d",
         `M 8 8 Q ${w / 2} 0 ${w - 8} 8 V ${h - 8} Q ${w / 2} ${h} 8 ${h - 8} Z`,
       );
-      body.setAttribute("fill", "#f1f5f9");
-      body.setAttribute("stroke", "#475569");
+      body.setAttribute("fill", "#ffffff");
+      body.setAttribute("stroke", "#0f172a");
       body.setAttribute("stroke-width", "2");
       g.appendChild(body);
       return;
@@ -3566,7 +3566,7 @@ export class DiagramCanvas {
       rect.setAttribute("height", h);
       rect.setAttribute("rx", 4);
       rect.setAttribute("fill", "#fff");
-      rect.setAttribute("stroke", "#94a3b8");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "1.5");
       g.appendChild(rect);
       return;
@@ -3577,8 +3577,8 @@ export class DiagramCanvas {
       rect.setAttribute("width", w);
       rect.setAttribute("height", h);
       rect.setAttribute("rx", 6);
-      rect.setAttribute("fill", type === "fragment" ? "rgba(255,251,235,0.6)" : "rgba(248,250,252,0.55)");
-      rect.setAttribute("stroke", "#64748b");
+      rect.setAttribute("fill", "rgba(255,255,255,0.55)");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "2");
       if (type === "fragment") rect.setAttribute("stroke-dasharray", "4 3");
       g.appendChild(rect);
@@ -3588,8 +3588,8 @@ export class DiagramCanvas {
       tab.setAttribute("width", Math.min(100, w - 16));
       tab.setAttribute("height", 20);
       tab.setAttribute("rx", 4);
-      tab.setAttribute("fill", "#e2e8f0");
-      tab.setAttribute("stroke", "#64748b");
+      tab.setAttribute("fill", "#ffffff");
+      tab.setAttribute("stroke", "#0f172a");
       g.appendChild(tab);
       return;
     }
@@ -3601,8 +3601,8 @@ export class DiagramCanvas {
       rect.setAttribute("width", w - 8);
       rect.setAttribute("height", h - 8);
       rect.setAttribute("rx", 8);
-      rect.setAttribute("fill", "#f8fafc");
-      rect.setAttribute("stroke", "#334155");
+      rect.setAttribute("fill", "#ffffff");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "2");
       g.appendChild(rect);
       const inner = document.createElementNS(ns, "rect");
@@ -3610,7 +3610,7 @@ export class DiagramCanvas {
       inner.setAttribute("height", h);
       inner.setAttribute("rx", 10);
       inner.setAttribute("fill", "none");
-      inner.setAttribute("stroke", "#334155");
+      inner.setAttribute("stroke", "#0f172a");
       inner.setAttribute("stroke-width", "2");
       g.appendChild(inner);
       return;
@@ -3623,8 +3623,8 @@ export class DiagramCanvas {
       } else {
         el.setAttribute("points", `2,2 ${w - 12},2 ${w - 2},${h - 2} 12,${h - 2}`);
       }
-      el.setAttribute("fill", "#f8fafc");
-      el.setAttribute("stroke", "#334155");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", "2");
       g.appendChild(el);
       return;
@@ -3635,8 +3635,8 @@ export class DiagramCanvas {
       rect.setAttribute("width", w);
       rect.setAttribute("height", h);
       rect.setAttribute("rx", 4);
-      rect.setAttribute("fill", "#f8fafc");
-      rect.setAttribute("stroke", "#334155");
+      rect.setAttribute("fill", "#ffffff");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "2");
       g.appendChild(rect);
       const line = document.createElementNS(ns, "line");
@@ -3644,7 +3644,7 @@ export class DiagramCanvas {
       line.setAttribute("y1", h - 10);
       line.setAttribute("x2", w - 8);
       line.setAttribute("y2", h - 10);
-      line.setAttribute("stroke", "#64748b");
+      line.setAttribute("stroke", "#0f172a");
       g.appendChild(line);
       return;
     }
@@ -3652,8 +3652,8 @@ export class DiagramCanvas {
     if (type === "delay") {
       const el = document.createElementNS(ns, "path");
       el.setAttribute("d", `M 4 ${h / 2} Q 4 4 ${w / 2} 4 Q ${w - 4} 4 ${w - 4} ${h / 2} Q ${w - 4} ${h - 4} ${w / 2} ${h - 4} Q 4 ${h - 4} 4 ${h / 2}`);
-      el.setAttribute("fill", "#fef3c7");
-      el.setAttribute("stroke", "#b45309");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", "2");
       g.appendChild(el);
       return;
@@ -3688,8 +3688,8 @@ export class DiagramCanvas {
     if (type === "off_page") {
       const el = document.createElementNS(ns, "polygon");
       el.setAttribute("points", `2,2 ${w - 2},2 ${w - 2},${h - 2} ${w / 2},${h - 2} 2,${h - 2}`);
-      el.setAttribute("fill", "#eef2ff");
-      el.setAttribute("stroke", "#4338ca");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", "2");
       g.appendChild(el);
       return;
@@ -3702,7 +3702,7 @@ export class DiagramCanvas {
       box.setAttribute("height", 36);
       box.setAttribute("rx", 4);
       box.setAttribute("fill", "#fff");
-      box.setAttribute("stroke", "#334155");
+      box.setAttribute("stroke", "#0f172a");
       box.setAttribute("stroke-width", "2");
       g.appendChild(box);
       const line = document.createElementNS(ns, "line");
@@ -3710,7 +3710,7 @@ export class DiagramCanvas {
       line.setAttribute("y1", 36);
       line.setAttribute("x2", w / 2);
       line.setAttribute("y2", h);
-      line.setAttribute("stroke", "#64748b");
+      line.setAttribute("stroke", "#0f172a");
       line.setAttribute("stroke-width", "2");
       line.setAttribute("stroke-dasharray", "6 4");
       g.appendChild(line);
@@ -3723,7 +3723,7 @@ export class DiagramCanvas {
       rect.setAttribute("height", h);
       rect.setAttribute("rx", 6);
       rect.setAttribute("fill", "#fff");
-      rect.setAttribute("stroke", "#334155");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "2");
       g.appendChild(rect);
       return;
@@ -3733,8 +3733,8 @@ export class DiagramCanvas {
       const rect = document.createElementNS(ns, "rect");
       rect.setAttribute("width", w);
       rect.setAttribute("height", h);
-      rect.setAttribute("fill", "#dbeafe");
-      rect.setAttribute("stroke", "#2563eb");
+      rect.setAttribute("fill", "#ffffff");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "1.5");
       g.appendChild(rect);
       return;
@@ -3771,8 +3771,8 @@ export class DiagramCanvas {
         "d",
         `M ${w * 0.2} ${h * 0.65} Q 0 ${h * 0.45} ${w * 0.15} ${h * 0.35} Q ${w * 0.1} ${h * 0.1} ${w * 0.4} ${h * 0.15} Q ${w * 0.55} 0 ${w * 0.75} ${h * 0.12} Q ${w} ${h * 0.15} ${w * 0.92} ${h * 0.4} Q ${w} ${h * 0.65} ${w * 0.75} ${h * 0.65} Z`,
       );
-      path.setAttribute("fill", "#e0f2fe");
-      path.setAttribute("stroke", "#0284c7");
+      path.setAttribute("fill", "#ffffff");
+      path.setAttribute("stroke", "#0f172a");
       path.setAttribute("stroke-width", "2");
       g.appendChild(path);
       return;
@@ -3786,8 +3786,8 @@ export class DiagramCanvas {
           ? `${w / 2},2 ${w - 2},${h * 0.35} ${w * 0.72},${h - 2} ${w * 0.28},${h - 2} 2,${h * 0.35}`
           : `8,2 ${w - 8},2 ${w - 2},${h - 2} 2,${h - 2}`,
       );
-      el.setAttribute("fill", "#f1f5f9");
-      el.setAttribute("stroke", "#334155");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", "2");
       g.appendChild(el);
       return;
@@ -3797,8 +3797,8 @@ export class DiagramCanvas {
       const rect = document.createElementNS(ns, "rect");
       rect.setAttribute("width", w);
       rect.setAttribute("height", h);
-      rect.setAttribute("fill", "#fef2f2");
-      rect.setAttribute("stroke", "#dc2626");
+      rect.setAttribute("fill", "#ffffff");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "3");
       g.appendChild(rect);
       return;
@@ -3810,8 +3810,8 @@ export class DiagramCanvas {
       rect.setAttribute("width", w - 24);
       rect.setAttribute("height", h);
       rect.setAttribute("rx", 4);
-      rect.setAttribute("fill", "#f8fafc");
-      rect.setAttribute("stroke", "#334155");
+      rect.setAttribute("fill", "#ffffff");
+      rect.setAttribute("stroke", "#0f172a");
       rect.setAttribute("stroke-width", "2");
       g.appendChild(rect);
       for (let i = 1; i <= 3; i += 1) {
@@ -3820,7 +3820,7 @@ export class DiagramCanvas {
         slot.setAttribute("x2", w - 16);
         slot.setAttribute("y1", (h / 4) * i);
         slot.setAttribute("y2", (h / 4) * i);
-        slot.setAttribute("stroke", "#94a3b8");
+        slot.setAttribute("stroke", "#0f172a");
         g.appendChild(slot);
       }
       return;
@@ -3834,7 +3834,7 @@ export class DiagramCanvas {
       screen.setAttribute("height", h - 22);
       screen.setAttribute("rx", 3);
       screen.setAttribute("fill", "#fff");
-      screen.setAttribute("stroke", "#334155");
+      screen.setAttribute("stroke", "#0f172a");
       screen.setAttribute("stroke-width", "2");
       g.appendChild(screen);
       const base = document.createElementNS(ns, "rect");
@@ -3842,7 +3842,7 @@ export class DiagramCanvas {
       base.setAttribute("y", h - 14);
       base.setAttribute("width", 28);
       base.setAttribute("height", 8);
-      base.setAttribute("fill", "#64748b");
+      base.setAttribute("fill", "#0f172a");
       g.appendChild(base);
       return;
     }
@@ -3853,8 +3853,8 @@ export class DiagramCanvas {
         "points",
         `${w * 0.2},2 ${w * 0.8},2 ${w - 2},${h / 2} ${w * 0.8},${h - 2} ${w * 0.2},${h - 2} 2,${h / 2}`,
       );
-      el.setAttribute("fill", "#ecfdf5");
-      el.setAttribute("stroke", "#059669");
+      el.setAttribute("fill", "#ffffff");
+      el.setAttribute("stroke", "#0f172a");
       el.setAttribute("stroke-width", "2");
       g.appendChild(el);
       const tag = document.createElementNS(ns, "text");
@@ -3874,8 +3874,8 @@ export class DiagramCanvas {
     rect.setAttribute("width", w);
     rect.setAttribute("height", h);
     rect.setAttribute("rx", 8);
-    rect.setAttribute("fill", "#f8fafc");
-    rect.setAttribute("stroke", "#334155");
+    rect.setAttribute("fill", "#ffffff");
+    rect.setAttribute("stroke", "#0f172a");
     rect.setAttribute("stroke-width", "2");
     g.appendChild(rect);
   }
